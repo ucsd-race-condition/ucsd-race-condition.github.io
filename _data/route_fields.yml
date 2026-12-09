@@ -1,0 +1,45 @@
+# Small fixed vocabularies for route front matter. The bigger, shared ones
+# live in their own files (traffic_levels, surfaces, hazard_types, good_for).
+shapes:
+  - key: loop
+    label: Loop
+  - key: out-and-back
+    label: Out-and-back
+  - key: point-to-point
+    label: Point-to-point
+  - key: lollipop
+    label: Lollipop
+
+# YAML reads bare yes/no as true/false, so templates and the validator accept
+# both spellings.
+night_ok:
+  - key: "yes"
+    label: Night OK
+    icon: "🌙"
+    description: Lit, or safe enough to run in the dark.
+  - key: partly
+    label: Partly lit
+    icon: "🌗"
+    description: Some stretches are dark. Bring a light.
+  - key: "no"
+    label: Daylight only
+    icon: "🌅"
+    description: Unlit or unsafe after dark.
+
+severities:
+  - key: high
+    label: High
+  - key: medium
+    label: Medium
+  - key: low
+    label: Low
+
+statuses:
+  - key: active
+    label: Active
+  - key: needs-verification
+    label: Needs verification
+  - key: temporarily-closed
+    label: Temporarily closed
+  - key: retired
+    label: Retired

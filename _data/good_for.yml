@@ -1,0 +1,13 @@
+# Allowed values for a route's `good_for` list.
+- key: long-run
+  label: Long run
+- key: tempo
+  label: Tempo
+- key: hills
+  label: Hills
+- key: recovery
+  label: Recovery
+- key: track-alt
+  label: Track alternative
+- key: scenic
+  label: Scenic

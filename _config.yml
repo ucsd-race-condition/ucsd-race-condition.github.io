@@ -26,9 +26,15 @@ description: >- # this means to ignore newlines until "baseurl:"
 baseurl: "" # the subpath of your site, e.g. /blog
 url: "https://ucsd-race-condition.github.io" # the base hostname & protocol for your site, e.g. http://example.com
 
+# GitHub repo + branch used for the "Add a comment" / "Suggest an edit" links
+# on route pages (they open GitHub's web editor).
+repository: ucsd-race-condition/ucsd-race-condition.github.io
+repository_branch: main
+
 logo: /favicon.ico
 sidebar_pages:
   schedule: '/schedule/'
+  routes: '/routes/'
   events: '/events/'
   about: '/about/'
   blog: '/blog/'
@@ -52,6 +58,30 @@ remote_theme: pages-themes/minimal@v0.2.0
 plugins:
   - jekyll-feed
   - jekyll-remote-theme # add this line to the plugins list if you already have one
+
+# Running routes library: one file per route in _routes/ (see /routes/contribute/).
+collections:
+  routes:
+    output: true
+    permalink: /routes/:name/
+
+defaults:
+  - scope:
+      path: ""
+      type: routes
+    values:
+      layout: route
+      wide: true
+
+# Not part of the site. GitHub Pages (Jekyll 3) replaces the default exclude
+# list instead of extending it, so the defaults are repeated here.
+exclude:
+  - Gemfile
+  - Gemfile.lock
+  - node_modules
+  - vendor
+  - scripts
+  - CONTRIBUTING-routes.md
 
 # Exclude from processing.
 # The following items will not be processed, by default.

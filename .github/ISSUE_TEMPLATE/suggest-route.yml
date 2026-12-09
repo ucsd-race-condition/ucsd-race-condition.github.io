@@ -1,0 +1,85 @@
+name: Suggest a route
+description: Know a good run near UCSD? Tell us about it and a club member will add it to the routes library.
+title: "Route suggestion: "
+labels: ["route-suggestion"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Comfortable with GitHub? You can add the route yourself with a PR: see the
+        [contribute guide](https://ucsd-race-condition.github.io/routes/contribute/).
+        Otherwise, fill this in and we'll do the rest.
+  - type: input
+    id: name
+    attributes:
+      label: Route name
+      placeholder: Rose Canyon Trail
+    validations:
+      required: true
+  - type: input
+    id: start
+    attributes:
+      label: Where does it start?
+      placeholder: Genesee Ave trailhead
+    validations:
+      required: true
+  - type: input
+    id: map
+    attributes:
+      label: Link to the route
+      description: A Strava route, On The Go Map, Garmin or similar link. Or attach a GPX file below (zip it first; GitHub may not accept .gpx attachments).
+      placeholder: https://www.strava.com/routes/...
+  - type: input
+    id: distance
+    attributes:
+      label: Distance (mi) and elevation gain (ft, optional)
+      placeholder: 4.2 mi, 220 ft
+  - type: dropdown
+    id: traffic
+    attributes:
+      label: Traffic grade (for the WORST stretch of the route)
+      options:
+        - 1 Car-free (no road beside you; crossings go over/under)
+        - 2 Buffered (sidewalk with a buffer; signalized crossings)
+        - 3 Curbside (sidewalk on the curb of a busy road, or short gaps)
+        - 4 Painted line (bike lane or wide shoulder for long stretches)
+        - 5 Exposed (narrow or no shoulder; cars within a few feet)
+        - Not sure
+    validations:
+      required: true
+  - type: input
+    id: crux
+    attributes:
+      label: Where is the worst stretch for traffic?
+      description: Where, how long, and the road speed.
+      placeholder: 0.2 mi on the shoulder of Gilman by the I-5 ramp, 40 mph
+  - type: dropdown
+    id: surface
+    attributes:
+      label: Surface
+      options:
+        - All paved
+        - Mostly paved
+        - Mixed
+        - Mostly dirt
+        - Sand
+        - Not sure
+  - type: dropdown
+    id: night
+    attributes:
+      label: OK after dark?
+      options:
+        - "Yes"
+        - Partly
+        - "No"
+        - Not sure
+  - type: textarea
+    id: hazards
+    attributes:
+      label: Hazards
+      description: Tides, cliffs, rattlesnakes, isolated stretches, golf balls, closures...
+  - type: textarea
+    id: notes
+    attributes:
+      label: Anything else?
+      description: What it's good for, water and restrooms, how to find the start. You can drag a zipped GPX file in here.

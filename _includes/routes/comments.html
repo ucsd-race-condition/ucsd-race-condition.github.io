@@ -1,0 +1,32 @@
+{%- comment -%}
+  Flat comment list for a route, from _data/route_comments/<slug>.yml.
+  Oldest first (file order). Relative dates and avatar colors are filled in by
+  assets/js/route-comments.js; without JS the full date and a neutral avatar show.
+  Params: slug, repo_base, branch
+{%- endcomment -%}
+{%- assign comments = site.data.route_comments[include.slug] -%}
+{%- assign count = comments | size -%}
+{%- assign add_url = include.repo_base | append: "/edit/" | append: include.branch | append: "/_data/route_comments/" | append: include.slug | append: ".yml" -%}
+<div class="route-comments" id="comments" role="region" aria-labelledby="comments-heading">
+  <h2 id="comments-heading">{{ count }} comment{% if count != 1 %}s{% endif %}</h2>
+  {%- if count > 0 %}
+  <ol class="comment-list">
+    {%- for c in comments %}
+    {%- assign name = c.name | strip -%}
+    <li class="comment">
+      <span class="comment__avatar" aria-hidden="true" data-name="{{ name | escape }}">{{ name | slice: 0 | upcase }}</span>
+      <div class="comment__body">
+        <p class="comment__head">
+          <strong class="comment__name">{{ name | escape }}</strong>
+          <time class="comment__date" datetime="{{ c.date | date: '%Y-%m-%d' }}" title="{{ c.date | date: '%B %-d, %Y' }}">{{ c.date | date: "%B %-d, %Y" }}</time>
+        </p>
+        <p class="comment__text">{{ c.text | strip | escape | newline_to_br }}</p>
+      </div>
+    </li>
+    {%- endfor %}
+  </ol>
+  <p><a href="{{ add_url }}">Add a comment</a></p>
+  {%- else %}
+  <p class="comment-empty">No comments yet. Be the first: <a href="{{ add_url }}">add a comment</a>.</p>
+  {%- endif %}
+</div>

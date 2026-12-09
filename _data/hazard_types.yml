@@ -1,0 +1,42 @@
+# Allowed values for `hazards[].type` on a route. `icon` is shown on cards
+# (always with the label as alt text), so keep it to a single emoji.
+- key: personal-security
+  label: Personal security
+  icon: "👤"
+  description: Isolated or poorly lit stretches, underpasses, encampments. Consider a buddy.
+- key: tide-dependent
+  label: Tide-dependent
+  icon: "🌊"
+  description: Beach sections that are impassable or risky at high tide. Check a tide chart.
+- key: cliff-edge
+  label: Cliff edge
+  icon: "🪨"
+  description: Unfenced bluffs or crumbling edges near the trail.
+- key: poor-footing
+  label: Poor footing
+  icon: "🥾"
+  description: Rocks, roots, ruts, loose gravel or steep technical descents.
+- key: wildlife
+  label: Wildlife
+  icon: "🐍"
+  description: Rattlesnakes, coyotes, bees. Stay on the trail and watch your feet.
+- key: no-shade-heat
+  label: No shade / heat
+  icon: "☀️"
+  description: Fully exposed. Bring water and avoid midday in summer.
+- key: mud-flooding
+  label: Mud / flooding
+  icon: "💧"
+  description: Floods or turns to mud after rain.
+- key: restricted-access
+  label: Restricted access
+  icon: "🚧"
+  description: Passes private, military or campus-restricted land, or has posted hours.
+- key: crowds-bikes
+  label: Crowds / bikes
+  icon: "🚲"
+  description: Busy shared path with bikes, scooters or crowds, especially on weekends.
+- key: stray-golf-balls
+  label: Stray golf balls
+  icon: "⛳"
+  description: Runs beside a golf course.

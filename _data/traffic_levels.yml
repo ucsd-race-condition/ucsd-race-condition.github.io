@@ -1,0 +1,18 @@
+# Traffic grade for a route. A route's grade is set by its WORST section
+# (like a bouldering grade comes from the crux). Used for badges, the legend
+# on /routes/, the filter, and CI validation (scripts/validate_routes.rb).
+- level: 1
+  name: Car-free
+  description: Trail, beach or path with no road beside it. Any road crossings go over or under the road.
+- level: 2
+  name: Buffered
+  description: Sidewalk or path with something between you and traffic (planter strip, parked cars, barrier). Crossings have signals.
+- level: 3
+  name: Curbside
+  description: Sidewalk right against the curb of a busy road, or short gaps (under about ¼ mi). Has driveways or unsignalized crossings.
+- level: 4
+  name: Painted line
+  description: Running in a bike lane or wide shoulder (4 ft or more) for long stretches, with only paint between you and cars.
+- level: 5
+  name: Exposed
+  description: Narrow shoulder or none. Cars pass within a few feet of you.

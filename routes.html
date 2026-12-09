@@ -1,0 +1,144 @@
+---
+layout: page
+title: Routes
+permalink: /routes/
+wide: true
+---
+{%- assign routes = site.routes | sort: "distance_mi" -%}
+
+<p class="routes-intro">Where to run around UCSD: club routes and members' favorites, from campus loops to the canyons, Mission Bay and the beach. Every route, rating and comment is added by members through GitHub. <a href="{{ '/routes/contribute/' | relative_url }}">Add a route or a comment</a>.</p>
+
+<p class="routes-safety"><strong>Heads up:</strong> ratings are members' opinions, and conditions change (closures, tides, construction, lighting). Check the "last verified" date, read the comments, and use your own judgment out there.</p>
+
+<form id="route-filters" class="route-filters" role="search" aria-label="Filter routes" hidden>
+  <div class="route-filters__row">
+    <label class="route-field route-field--grow">
+      <span>Search</span>
+      <input type="search" name="q" placeholder="Name, start, description, tags" autocomplete="off">
+    </label>
+  </div>
+  <div class="route-filters__row">
+    <label class="route-field">
+      <span>Min distance (mi)</span>
+      <input type="number" name="min" min="0" step="0.5" inputmode="decimal">
+    </label>
+    <label class="route-field">
+      <span>Max distance (mi)</span>
+      <input type="number" name="max" min="0" step="0.5" inputmode="decimal">
+    </label>
+    <label class="route-field">
+      <span>Max traffic</span>
+      <select name="traffic">
+        <option value="">Any</option>
+        {%- for tl in site.data.traffic_levels %}
+        <option value="{{ tl.level }}">≤ {{ tl.level }} ({{ tl.name }})</option>
+        {%- endfor %}
+      </select>
+    </label>
+    <label class="route-field">
+      <span>Sort by</span>
+      <select name="sort">
+        <option value="distance">Distance (short first)</option>
+        <option value="-distance">Distance (long first)</option>
+        <option value="name">Name</option>
+      </select>
+    </label>
+  </div>
+
+  <details class="route-filters__more" id="route-filters-more">
+    <summary>More filters <span class="route-filters__active" id="route-filters-active"></span></summary>
+    <div class="route-filters__groups">
+      <fieldset class="route-checks">
+        <legend>Surface</legend>
+        {%- for s in site.data.surfaces %}
+        <label><input type="checkbox" name="surface" value="{{ s.key }}"> {{ s.label }}</label>
+        {%- endfor %}
+      </fieldset>
+      <fieldset class="route-checks">
+        <legend>Good for <span class="route-hint">(all checked)</span></legend>
+        {%- for g in site.data.good_for %}
+        <label><input type="checkbox" name="good" value="{{ g.key }}"> {{ g.label }}</label>
+        {%- endfor %}
+      </fieldset>
+      <fieldset class="route-checks">
+        <legend>Exclude hazards</legend>
+        {%- for h in site.data.hazard_types %}
+        <label><input type="checkbox" name="avoid" value="{{ h.key }}"> <span aria-hidden="true">{{ h.icon }}</span> {{ h.label }}</label>
+        {%- endfor %}
+      </fieldset>
+      <fieldset class="route-checks">
+        <legend>After dark</legend>
+        <label><input type="radio" name="night" value="" checked> Any</label>
+        <label><input type="radio" name="night" value="yes"> Night OK only</label>
+        <label><input type="radio" name="night" value="partly"> Night OK or partly lit</label>
+      </fieldset>
+      <fieldset class="route-checks">
+        <legend>Status</legend>
+        <label><input type="checkbox" name="all" value="1"> Show closed and retired routes</label>
+      </fieldset>
+    </div>
+  </details>
+
+  <div class="route-filters__status">
+    <p id="route-count" class="route-count" aria-live="polite"></p>
+    <button type="button" class="route-btn" id="route-filters-reset">Clear filters</button>
+  </div>
+</form>
+
+{%- if routes.size == 0 %}
+<p class="routes-empty">No routes yet. <a href="{{ '/routes/contribute/' | relative_url }}">Be the first to add one</a>.</p>
+{%- else %}
+<div id="route-grid" class="route-grid">
+  {%- for r in routes %}
+  {% include routes/route-card.html route=r %}
+  {%- endfor %}
+</div>
+<p id="route-none" class="routes-empty" hidden>No routes match these filters. <button type="button" class="route-link-btn" data-reset-filters>Clear filters</button></p>
+{%- endif %}
+
+<h2 id="traffic-scale">Traffic grades</h2>
+<p>A route's traffic grade is set by its <strong>worst section</strong>, the way a bouldering grade comes from the crux: if any stretch is a 5, the whole route is a 5. Each route page says where that stretch is and how long it lasts, so you can decide for yourself.</p>
+<dl class="traffic-legend">
+  {%- for tl in site.data.traffic_levels %}
+  <div class="traffic-legend__row">
+    <dt><span class="traffic-badge traffic-{{ tl.level }}"><span class="traffic-badge__num">{{ tl.level }}</span><span class="traffic-badge__name">{{ tl.name }}</span></span></dt>
+    <dd>{{ tl.description }}</dd>
+  </div>
+  {%- endfor %}
+</dl>
+
+{% include routes/traffic-popovers.html %}
+
+{%- comment -%} Search/filter index for assets/js/routes-index.js. {%- endcomment -%}
+{%- comment -%} `jsonify` doesn't escape "<", so a "</script>" in route text could end
+     this block early. The JSON is captured and every "<" becomes \u003c. {%- endcomment -%}
+{%- capture routes_json -%}
+[
+{%- for r in routes -%}
+  {%- capture night_key %}{% include routes/night-key.html value=r.night_ok %}{% endcapture -%}
+  {%- assign hazard_keys = r.hazards | map: "type" | uniq -%}
+  {%- assign gf_labels = "" | split: "" -%}
+  {%- for g in r.good_for -%}{%- assign gf = nil -%}{%- if g != nil -%}{%- assign gf = site.data.good_for | where: "key", g | first -%}{%- endif -%}{%- if gf -%}{%- assign gf_labels = gf_labels | push: gf.label -%}{%- endif -%}{%- endfor -%}
+  {%- assign hz_labels = "" | split: "" -%}
+  {%- for hk in hazard_keys -%}{%- assign ht = nil -%}{%- if hk != nil -%}{%- assign ht = site.data.hazard_types | where: "key", hk | first -%}{%- endif -%}{%- if ht -%}{%- assign hz_labels = hz_labels | push: ht.label -%}{%- endif -%}{%- endfor -%}
+  {%- assign surface = nil -%}{%- if r.surface != nil -%}{%- assign surface = site.data.surfaces | where: "key", r.surface | first -%}{%- endif -%}
+  {%- capture search_text -%}{{ r.title }} {{ r.start }} {{ gf_labels | join: " " }} {{ r.good_for | join: " " }} {{ surface.label }} {{ r.shape }} {{ hz_labels | join: " " }} {{ r.hazards | map: "where" | join: " " }} {{ r.content | strip_html | normalize_whitespace }}{%- endcapture %}
+  {
+    "slug": {{ r.slug | jsonify }},
+    "title": {{ r.title | jsonify }},
+    "distance": {{ r.distance_mi | default: 0 | jsonify }},
+    "traffic": {{ r.traffic | default: 0 | jsonify }},
+    "surface": {{ r.surface | jsonify }},
+    "night": {{ night_key | jsonify }},
+    "goodFor": {{ r.good_for | default: "" | jsonify }},
+    "hazards": {{ hazard_keys | jsonify }},
+    "status": {{ r.status | jsonify }},
+    "text": {{ search_text | normalize_whitespace | downcase | jsonify }}
+  }{% unless forloop.last %},{% endunless %}
+{%- endfor %}
+]
+{%- endcapture %}
+<script type="application/json" id="routes-data">
+{{ routes_json | replace: "<", "\u003c" }}
+</script>
+<script src="{{ '/assets/js/routes-index.js' | relative_url }}" defer></script>

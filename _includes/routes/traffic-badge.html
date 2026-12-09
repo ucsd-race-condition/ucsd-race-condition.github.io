@@ -1,0 +1,13 @@
+{%- comment -%}
+  Traffic badge: always shows the number and the name (never color alone).
+  Opens the matching popover from routes/traffic-popovers.html.
+  Params: level (1-5)
+{%- endcomment -%}
+{%- comment -%} Guarded: Jekyll 3's `where` returns the whole list for a nil value. {%- endcomment -%}
+{%- assign tl = nil -%}{%- if include.level != nil -%}{%- assign tl = site.data.traffic_levels | where: "level", include.level | first -%}{%- endif -%}
+{%- if tl -%}
+<button type="button" class="traffic-badge traffic-{{ tl.level }}" popovertarget="traffic-pop-{{ tl.level }}"
+        title="Traffic {{ tl.level }} – {{ tl.name }}: {{ tl.description | escape }}"><span class="visually-hidden">Traffic level </span><span class="traffic-badge__num">{{ tl.level }}</span><span class="traffic-badge__name">{{ tl.name }}</span></button>
+{%- else -%}
+<span class="traffic-badge traffic-unknown">Traffic ?</span>
+{%- endif -%}

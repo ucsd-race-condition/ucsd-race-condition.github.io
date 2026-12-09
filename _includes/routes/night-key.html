@@ -1,0 +1,8 @@
+{%- comment -%}
+  Normalizes night_ok to "yes" | "partly" | "no". YAML turns bare yes/no into
+  true/false, so both spellings are accepted. Use with capture.
+{%- endcomment -%}
+{%- if include.value == true or include.value == "yes" -%}yes
+{%- elsif include.value == false or include.value == "no" -%}no
+{%- else -%}{{ include.value }}
+{%- endif -%}

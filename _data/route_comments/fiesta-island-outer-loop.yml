@@ -1,0 +1,13 @@
+# Comments on one route, shown on its page, oldest first.
+#
+# To add a comment, add an entry at the END of this file, like the example
+# below but without the # signs. All three fields are required. Put no spaces
+# before "- name:", and line up "date:" and "text:" under "name:". Put the text
+# in "double quotes", or write "text: >-" and put the text on the next lines,
+# indented four spaces (best if the text has quotes or apostrophes).
+#
+# - name: Chris P.
+#   date: 2026-12-08
+#   text: "Did this at 6am, super quiet. The water fountain at the trailhead is broken."
+#
+# New route? Copy this file to _data/route_comments/<slug>.yml as it is.

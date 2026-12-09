@@ -1,0 +1,32 @@
+name: Validate routes
+
+on:
+  pull_request:
+    paths:
+      - "_routes/**"
+      - "_data/**"
+      - "assets/gpx/**"
+      - "scripts/validate_routes.rb"
+      - ".github/workflows/validate-routes.yml"
+  push:
+    branches: [main]
+    paths:
+      - "_routes/**"
+      - "_data/**"
+      - "assets/gpx/**"
+      - "scripts/validate_routes.rb"
+      - ".github/workflows/validate-routes.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.3"
+      - name: Check route files, GPX and comments
+        run: ruby scripts/validate_routes.rb

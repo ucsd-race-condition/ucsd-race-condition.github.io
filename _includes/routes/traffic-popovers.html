@@ -1,0 +1,9 @@
+{%- comment -%} One popover per traffic level; include once per page that shows badges. {%- endcomment -%}
+{%- for tl in site.data.traffic_levels %}
+<div popover id="traffic-pop-{{ tl.level }}" class="traffic-pop" role="dialog" aria-labelledby="traffic-pop-{{ tl.level }}-title">
+  <p class="traffic-pop__title" id="traffic-pop-{{ tl.level }}-title"><span class="traffic-badge traffic-{{ tl.level }}" aria-hidden="true"><span class="traffic-badge__num">{{ tl.level }}</span><span class="traffic-badge__name">{{ tl.name }}</span></span> Traffic {{ tl.level }} of 5</p>
+  <p>{{ tl.description }}</p>
+  <p class="traffic-pop__note">A route's grade comes from its worst section. <a href="{{ '/routes/#traffic-scale' | relative_url }}">Full scale</a></p>
+  <button type="button" class="route-btn" popovertarget="traffic-pop-{{ tl.level }}" popovertargetaction="hide">Close</button>
+</div>
+{%- endfor %}

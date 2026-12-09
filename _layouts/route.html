@@ -1,0 +1,145 @@
+---
+layout: default
+---
+{%- comment -%} Layout for documents in the routes collection (_routes/*.md). {%- endcomment -%}
+{%- assign repo_base = "https://github.com/" | append: site.repository -%}
+{%- assign branch = site.repository_branch | default: "main" -%}
+{%- comment -%}
+  Every vocabulary lookup below is guarded with `!= nil`: on GitHub Pages
+  (Jekyll 3), `where` with a nil value returns the whole list, so a missing
+  field would otherwise show the first entry (e.g. traffic "1 Car-free").
+{%- endcomment -%}
+{%- assign shape = nil -%}{%- if page.shape != nil -%}{%- assign shape = site.data.route_fields.shapes | where: "key", page.shape | first -%}{%- endif -%}
+{%- assign surface = nil -%}{%- if page.surface != nil -%}{%- assign surface = site.data.surfaces | where: "key", page.surface | first -%}{%- endif -%}
+{%- capture night_key %}{% include routes/night-key.html value=page.night_ok %}{% endcapture -%}
+{%- assign night = site.data.route_fields.night_ok | where: "key", night_key | first -%}
+{%- assign status = nil -%}{%- if page.status != nil -%}{%- assign status = site.data.route_fields.statuses | where: "key", page.status | first -%}{%- endif -%}
+{%- assign traffic = nil -%}{%- if page.traffic != nil -%}{%- assign traffic = site.data.traffic_levels | where: "level", page.traffic | first -%}{%- endif -%}
+
+<p class="route-back"><a href="{{ '/routes/' | relative_url }}">← All routes</a></p>
+
+<h1 class="route-title">{{ page.title | escape }}</h1>
+
+{%- if page.status and page.status != "active" %}
+<p class="route-status route-status--{{ page.status | escape }} route-status--banner">
+  <strong>{{ status.label | default: page.status | escape }}.</strong>
+  {%- case page.status -%}
+  {%- when "needs-verification" %} Some details may be out of date. If you've run it lately, please <a href="{{ repo_base }}/edit/{{ branch }}/{{ page.path }}">update it</a>.
+  {%- when "temporarily-closed" %} Check the access notes below before you go.
+  {%- when "retired" %} This route is no longer recommended.
+  {%- endcase %}
+</p>
+{%- endif %}
+
+<p class="route-stats">
+  <span><strong>{{ page.distance_mi }}</strong> mi</span>
+  {%- if page.elevation_gain_ft != nil %}
+  <span><strong>{{ page.elevation_gain_ft }}</strong> ft gain</span>
+  {%- endif %}
+  <span>{{ shape.label | default: page.shape | escape }}</span>
+  <span>Start: {{ page.start | escape }}</span>
+</p>
+
+<div class="route-map-wrap">
+  <div id="route-map" class="route-map" role="region" aria-label="Map of {{ page.title | escape }}"
+       data-gpx="{{ page.gpx | relative_url }}"
+       {% if page.map_endpoints == false %}data-endpoints="none"{% endif %}>
+    <p class="route-map__fallback">Loading map…</p>
+  </div>
+  <p class="route-map-links">
+    <a href="{{ page.gpx | relative_url }}" download>Download GPX</a>
+    {%- if page.strava and page.strava != "" %} · <a href="{{ page.strava | escape }}" rel="noopener">View on Strava</a>{% endif %}
+  </p>
+</div>
+
+<h2 id="ratings">Ratings</h2>
+<dl class="route-ratings">
+  <div>
+    <dt>Traffic</dt>
+    <dd>
+      {% include routes/traffic-badge.html level=page.traffic %}
+      {%- if traffic %} <span class="route-ratings__desc">{{ traffic.description }}</span>{% endif %}
+      {%- if page.traffic_crux and page.traffic_crux != "" %}
+      <p class="route-crux"><strong>Worst stretch:</strong> {{ page.traffic_crux | escape }}</p>
+      {%- endif %}
+    </dd>
+  </div>
+  <div>
+    <dt>Surface</dt>
+    <dd>{{ surface.label | default: page.surface | escape }}{% if surface %} <span class="route-ratings__desc">{{ surface.description }}</span>{% endif %}</dd>
+  </div>
+  <div>
+    <dt>After dark</dt>
+    <dd>{% if night %}<span class="route-icon" aria-hidden="true">{{ night.icon }}</span>{{ night.label }} <span class="route-ratings__desc">{{ night.description }}</span>{% else %}{{ night_key | escape }}{% endif %}</dd>
+  </div>
+  {%- if page.good_for and page.good_for.size > 0 %}
+  <div>
+    <dt>Good for</dt>
+    <dd>
+      <ul class="route-tags">
+        {%- for g in page.good_for %}
+        {%- assign gf = nil %}{% if g != nil %}{% assign gf = site.data.good_for | where: "key", g | first %}{% endif %}
+        <li>{{ gf.label | default: g | escape }}</li>
+        {%- endfor %}
+      </ul>
+    </dd>
+  </div>
+  {%- endif %}
+  <div>
+    <dt>Water &amp; restrooms</dt>
+    <dd>{{ page.water_restrooms | default: "Not listed" | escape }}</dd>
+  </div>
+  {%- if page.access_notes and page.access_notes != "" %}
+  <div>
+    <dt>Access</dt>
+    <dd>{{ page.access_notes | escape }}</dd>
+  </div>
+  {%- endif %}
+</dl>
+
+<h2 id="hazards">Hazards</h2>
+{%- if page.hazards and page.hazards.size > 0 %}
+<ul class="route-hazards">
+  {%- for sev in site.data.route_fields.severities %}
+  {%- assign group = page.hazards | where: "severity", sev.key %}
+  {%- for h in group %}
+  {%- assign ht = nil %}{% if h.type != nil %}{% assign ht = site.data.hazard_types | where: "key", h.type | first %}{% endif %}
+  <li class="route-hazard">
+    <p class="route-hazard__head">
+      <span class="severity severity--{{ sev.key }}">{{ sev.label }}</span>
+      <span aria-hidden="true">{{ ht.icon | default: "⚠️" }}</span>
+      <strong>{{ ht.label | default: h.type | escape }}</strong>
+      {%- if h.where %} · {{ h.where | escape }}{% endif %}
+    </p>
+    {%- if h.when and h.when != "" %}<p class="route-hazard__meta">When: {{ h.when | escape }}</p>{% endif %}
+    {%- if h.tip and h.tip != "" %}<p class="route-hazard__meta">Tip: {{ h.tip | escape }}</p>{% endif %}
+  </li>
+  {%- endfor %}
+  {%- endfor %}
+</ul>
+{%- else %}
+<p>No hazards listed. Know of one? <a href="{{ repo_base }}/edit/{{ branch }}/{{ page.path }}">Add it</a>.</p>
+{%- endif %}
+
+<h2 id="description">About this route</h2>
+<div class="route-description">
+{{ content }}
+</div>
+
+<p class="route-meta">
+  Added by {{ page.added_by | escape }} · Last verified
+  <time datetime="{{ page.last_verified | date: '%Y-%m-%d' }}">{{ page.last_verified | date: "%B %-d, %Y" }}</time>
+</p>
+
+<p class="route-actions">
+  <a class="route-btn" href="{{ repo_base }}/edit/{{ branch }}/_data/route_comments/{{ page.slug }}.yml">Add a comment</a>
+  <a class="route-btn" href="{{ repo_base }}/edit/{{ branch }}/{{ page.path }}">Suggest an edit</a>
+  <a href="{{ '/routes/contribute/' | relative_url }}">How does this work?</a>
+</p>
+
+{% include routes/comments.html slug=page.slug repo_base=repo_base branch=branch %}
+
+{% include routes/traffic-popovers.html %}
+
+<script src="{{ '/assets/js/route-map.js' | relative_url }}" defer></script>
+<script src="{{ '/assets/js/route-comments.js' | relative_url }}" defer></script>

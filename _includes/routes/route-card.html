@@ -1,0 +1,60 @@
+{%- comment -%}
+  Compact route card for /routes/. The whole card is clickable via a stretched
+  link on the title; the traffic badge sits above it so it stays its own button.
+  Params: route (a document from site.routes)
+{%- endcomment -%}
+{%- assign r = include.route -%}
+{%- comment -%}
+  Every vocabulary lookup below is guarded with `!= nil`: on GitHub Pages
+  (Jekyll 3), `where` with a nil value returns the whole list, so a missing
+  field would otherwise show the first entry (e.g. traffic "1 Car-free").
+{%- endcomment -%}
+{%- assign shape = nil -%}{%- if r.shape != nil -%}{%- assign shape = site.data.route_fields.shapes | where: "key", r.shape | first -%}{%- endif -%}
+{%- assign surface = nil -%}{%- if r.surface != nil -%}{%- assign surface = site.data.surfaces | where: "key", r.surface | first -%}{%- endif -%}
+{%- capture night_key %}{% include routes/night-key.html value=r.night_ok %}{% endcapture -%}
+{%- assign night = site.data.route_fields.night_ok | where: "key", night_key | first -%}
+{%- assign status = nil -%}{%- if r.status != nil -%}{%- assign status = site.data.route_fields.statuses | where: "key", r.status | first -%}{%- endif -%}
+{%- assign comment_count = site.data.route_comments[r.slug] | size -%}
+{%- assign hazard_keys = r.hazards | map: "type" | uniq -%}
+<article class="route-card{% if r.status and r.status != 'active' %} route-card--{{ r.status | escape }}{% endif %}" data-slug="{{ r.slug }}">
+  <h3 class="route-card__title"><a class="route-card__link" href="{{ r.url | relative_url }}">{{ r.title | escape }}</a></h3>
+  {%- if r.status and r.status != "active" and status %}
+  <p class="route-status route-status--{{ r.status }}">{{ status.label }}</p>
+  {%- endif %}
+  <p class="route-card__stats">
+    <span>{{ r.distance_mi }} mi</span>
+    {%- if r.elevation_gain_ft != nil %}
+    <span>{{ r.elevation_gain_ft }} ft gain</span>
+    {%- endif %}
+    <span>{{ shape.label | default: r.shape | escape }}</span>
+  </p>
+  <div class="route-card__ratings">
+    {% include routes/traffic-badge.html level=r.traffic %}
+    <span class="route-chip">{{ surface.label | default: r.surface | escape }}</span>
+    {%- if night %}
+    <span class="route-chip route-chip--night night-{{ night.key }}" title="{{ night.label }}: {{ night.description }}"><span class="route-icon" aria-hidden="true">{{ night.icon }}</span>{{ night.label }}</span>
+    {%- endif %}
+  </div>
+  {%- if r.good_for and r.good_for.size > 0 %}
+  <ul class="route-tags" aria-label="Good for">
+    {%- for g in r.good_for %}
+    {%- assign gf = nil %}{% if g != nil %}{% assign gf = site.data.good_for | where: "key", g | first %}{% endif %}
+    <li>{{ gf.label | default: g | escape }}</li>
+    {%- endfor %}
+  </ul>
+  {%- endif %}
+  <div class="route-card__footer">
+    <span class="route-card__hazards">
+      {%- if hazard_keys.size > 0 %}
+      <span class="visually-hidden">Hazards:</span>
+      {%- for hk in hazard_keys %}
+      {%- assign ht = nil %}{% if hk != nil %}{% assign ht = site.data.hazard_types | where: "key", hk | first %}{% endif %}
+      <span class="hazard-icon" role="img" aria-label="{{ ht.label | default: hk | escape }}" title="{{ ht.label | default: hk | escape }}">{{ ht.icon | default: "⚠️" }}</span>
+      {%- endfor %}
+      {%- else %}
+      <span class="route-card__muted">No hazards listed</span>
+      {%- endif %}
+    </span>
+    <span class="route-card__comments" title="{{ comment_count }} comment{% if comment_count != 1 %}s{% endif %}"><span aria-hidden="true">💬</span> {{ comment_count }}<span class="visually-hidden"> comment{% if comment_count != 1 %}s{% endif %}</span></span>
+  </div>
+</article>

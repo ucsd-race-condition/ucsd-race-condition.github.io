@@ -1,0 +1,16 @@
+# Allowed values for a route's `surface`.
+- key: all-paved
+  label: All paved
+  description: Pavement or concrete the whole way.
+- key: mostly-paved
+  label: Mostly paved
+  description: Paved except for short dirt or gravel stretches.
+- key: mixed
+  label: Mixed
+  description: Roughly half paved, half dirt or gravel.
+- key: mostly-dirt
+  label: Mostly dirt
+  description: Trail or fire road most of the way.
+- key: sand
+  label: Sand
+  description: Long stretches on the beach or in soft sand.
