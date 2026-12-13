@@ -57,7 +57,9 @@ socials:
 remote_theme: pages-themes/minimal@v0.2.0
 plugins:
   - jekyll-feed
-  - jekyll-remote-theme # add this line to the plugins list if you already have one
+  - jekyll-remote-theme
+  - jekyll-seo-tag
+  - jekyll-sitemap # also writes robots.txt pointing at /sitemap.xml
 
 # Running routes library: one file per route in _routes/ (see /routes/contribute/).
 collections:

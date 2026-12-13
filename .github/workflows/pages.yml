@@ -1,0 +1,58 @@
+# Builds the site with the Jekyll version locked in Gemfile.lock and deploys it
+# to GitHub Pages. Based on GitHub's starter workflow for Jekyll.
+#
+# Needs Settings -> Pages -> Build and deployment -> Source set to
+# "GitHub Actions" (an org admin has to change this once).
+name: Deploy site to Pages
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# One deployment at a time; a queued run waits instead of cancelling a live one.
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.3"
+          bundler-cache: true # runs bundle install and caches the gems
+      - name: Setup Pages
+        id: pages
+        uses: actions/configure-pages@v5
+        # On pull requests this only builds, so it shouldn't need Pages set up.
+        if: github.event_name != 'pull_request'
+      - name: Build with Jekyll
+        run: bundle exec jekyll build --baseurl "${{ steps.pages.outputs.base_path }}"
+        env:
+          JEKYLL_ENV: production
+      - name: Upload artifact
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v3
+
+  deploy:
+    if: github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5
